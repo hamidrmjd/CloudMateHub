@@ -1,0 +1,9 @@
+# Windows outbound agent
+
+This executable uses the existing device-authentication and V2 reverse tunnel APIs. Its Windows service starts a dedicated loopback-only Microsoft OpenSSH process. OpenSSH's RSA host key is the enrolled device identity, so the Hub retains its normal host-key verification. The agent verifies Hub-issued ephemeral SSH keys using the existing signed agent authentication proof. It then authenticates to loopback Windows OpenSSH with the protected device key. The dedicated authorized-keys file is intentionally trusted for target Windows accounts after Hub authorization, matching the Linux agent’s privileged account-switching model. Windows OpenSSH still enforces account availability. Password authentication also uses the target Windows account.
+
+The relay does not listen on a public interface. Port forwarding within the dedicated OpenSSH instance is disabled. A bounded local RDP destination is available through the existing broker transport for the future browser desktop gateway. Graphical desktop access and RDP recording are not implemented by this agent alone.
+
+`install.ps1` downloads the release-owned binary and checksum from the current Hub, restricts local ACLs, preserves persistent keys, supports tenant/provisioning-key enrollment and interactive device pairing, and installs the service. The installer does not change host-wide SSH configuration or shell settings. Installing Microsoft’s capability may create its vendor-default firewall rule; the private SSH listener remains loopback-only. The service uses a private loopback port and preserves the machine's standard sshd configuration.
+
+Build from the agent module with `CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./cmd/windows-agent`. Windows Server 2022 and supported x64 Windows editions with Microsoft OpenSSH are the initial test targets. An end-to-end Windows verification is required before declaring support production-ready.

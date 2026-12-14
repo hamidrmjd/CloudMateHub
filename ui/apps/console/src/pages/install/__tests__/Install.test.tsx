@@ -37,4 +37,11 @@ describe("Install", () => {
       screen.getByText(/waits in Pending until somebody accepts it/i),
     ).toBeInTheDocument();
   });
+  it("offers a one-command Windows installer without Linux shell syntax", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByRole("tab", { name: /Windows/ }));
+    expect(screen.getByText(/Invoke-WebRequest/)).toHaveTextContent("/api/windows/install.ps1");
+    expect(screen.getByText(/Invoke-WebRequest/)).not.toHaveTextContent("install.sh");
+  });
 });

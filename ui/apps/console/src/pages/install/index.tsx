@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { cn } from "@cloudmatehub/design-system/cn";
 import { WindowChrome } from "@cloudmatehub/design-system/primitives";
+import { buildWindowsInstallCommand } from "@/utils/installCommand";
 import CopyButton from "@/components/common/CopyButton";
 import ScreenIntro from "@/components/layout/ScreenIntro";
 import AuthActions from "@/components/auth/AuthActions";
@@ -11,6 +12,7 @@ const DOCS_INSTALL_URL = "https://docs.shellhub.io/get-started/install";
 
 /** The methods a visitor can run without an account, in the order the installer tries them. */
 const OFFERED: Method[] = [
+  "windows",
   "auto",
   "docker",
   "podman",
@@ -35,7 +37,7 @@ export default function Install() {
   const selected = methods.find((m) => m.id === method) ?? methods[0];
   const pairs = PAIRING_METHODS.includes(selected.id);
 
-  const command = [
+  const command = selected.id === "windows" ? buildWindowsInstallCommand(window.location.origin) : [
     "curl -sSf",
     `${window.location.origin}/install.sh`,
     "|",
@@ -49,7 +51,7 @@ export default function Install() {
       <ScreenIntro
         eyebrow="Install"
         title="Install CloudMateHub"
-        lead="Run one command on the machine you want to reach. Nothing listens on it, and nothing is installed on your side."
+        lead="Run the installation command on the machine you want to reach. The agent connects outbound to this Hub."
       />
 
       <div className="bg-card border border-border rounded-xl overflow-hidden">

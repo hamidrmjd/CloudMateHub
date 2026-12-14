@@ -44,10 +44,12 @@ function ConsoleWorkspace({ tenant }: { tenant: string }) {
     if (existing) restore(existing.id);
     else setTarget(device);
   };
-  return <div className="space-y-5">
+  return (
+    <div className="space-y-5">
     <PageHeader overline="SSH" title="Browser Console" description="Open an SSH terminal for your connected devices, directly in your browser." icon={<CommandLineIcon className="w-6 h-6" />} />
-    {!canConnect ? <Callout variant="info">Your namespace role allows viewing devices. Ask a namespace administrator for Operator access to open an SSH console.</Callout> : <>
-      <Callout variant="info">Choose an online device and enter its Linux username. Your SSH identity and access rules apply. Terminal sessions are recorded and remain open while you move around the dashboard.</Callout>
+    {!canConnect ? <Callout variant="info">Your namespace role allows viewing devices. Ask a namespace administrator for Operator access to open an SSH console.</Callout> : (
+        <>
+      <Callout variant="info">Choose an online device and enter its Linux or Windows username. Your SSH identity and access rules apply. Terminal sessions are recorded and remain open while you move around the dashboard.</Callout>
       {needsHttps && <Callout variant="warning">This namespace uses browser SSH keys, which require HTTPS or localhost. {admin ? <Link className="underline" to="/settings/https">Set up HTTPS &amp; Certificates</Link> : "Ask your administrator to enable trusted HTTPS, then open the dashboard using its HTTPS address."}</Callout>}
       {ownSessions.length > 0 && <section className="space-y-3" aria-label="Open browser terminals"><h2 className="font-semibold">Your open terminals</h2><div className="grid gap-3 md:grid-cols-2">{ownSessions.map((s) => <Card key={s.id} className="p-4 flex gap-3 items-center justify-between"><div><p className="font-medium">{s.username}@{s.deviceName}</p><p className="text-xs text-text-secondary capitalize">{s.connectionStatus}</p></div><Button variant="secondary" onClick={() => restore(s.id)}>Resume terminal</Button></Card>)}</div></section>}
       <div className="flex gap-3 items-end flex-wrap"><label className="block text-sm flex-1 min-w-48">Find a device<input className="block mt-1 w-full rounded-lg border border-border bg-background px-3 py-2" placeholder="Search device names" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></label><Button variant="secondary" icon={<ArrowPathIcon className="w-4 h-4" />} onClick={() => void devices.refetch()}>Refresh devices</Button></div>
@@ -57,6 +59,8 @@ function ConsoleWorkspace({ tenant }: { tenant: string }) {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{devices.devices.map((device) => <Card key={device.uid} className="p-5 space-y-4"><div className="flex gap-2 items-center"><OnlineDot online={!!device.online} /><h2 className="font-semibold truncate">{device.name}</h2><span className="ml-auto text-xs text-text-secondary">{device.online ? "Online" : "Offline"}</span></div><p className="text-xs text-text-secondary">{device.info?.pretty_name ?? "Linux device"}</p><Button fullWidth disabled={!device.online || needsHttps} onClick={() => open(device)} icon={<CommandLineIcon className="w-4 h-4" />}>{ownSessions.some((s) => s.deviceUid === device.uid && s.connectionStatus !== "disconnected") ? "Resume console" : "Open console"}</Button>{!device.online && <p className="text-xs text-text-secondary">The device must come online before connecting.</p>}</Card>)}</div>
       <div className="flex gap-3 items-center"><Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button><span className="text-sm">Page {page}</span><Button variant="secondary" disabled={page * PAGE_SIZE >= devices.totalCount} onClick={() => setPage(page + 1)}>Next</Button></div>
       {target && <ConnectModal open onClose={() => setTarget(null)} deviceUid={target.uid} deviceName={target.name} sshid={namespace?.name ? buildSshid(namespace.name, target.name) : target.uid} />}
-    </>}
-  </div>;
+        </>
+      )}
+    </div>
+  );
 }

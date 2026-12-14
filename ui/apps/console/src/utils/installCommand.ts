@@ -24,3 +24,27 @@ export function buildConnectorCommand(
 ): string {
   return `curl -sSf ${serverAddress}/install.sh | ${credential} SERVER_ADDRESS=${serverAddress} sh -s connector`;
 }
+
+/** Builds a PowerShell bootstrap using the current Hub and enrollment context. */
+export function buildWindowsInstallCommand(
+  serverAddress: string,
+  credential = "",
+  hostname = "",
+): string {
+  const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
+  const parts = [
+    `& ([scriptblock]::Create((Invoke-WebRequest -UseBasicParsing ${quote(`${serverAddress}/api/windows/install.ps1`)}).Content))`,
+    `-ServerAddress ${quote(serverAddress)}`,
+  ];
+  if (credential) {
+    const separator = credential.indexOf("=");
+    const key = credential.slice(0, separator);
+    const value = credential.slice(separator + 1);
+    if (separator < 0 || !["TENANT_ID", "PROVISIONING_KEY"].includes(key)) {
+      throw new Error("Unsupported Windows enrollment credential");
+    }
+    parts.push(`${key === "TENANT_ID" ? "-TenantId" : "-ProvisioningKey"} ${quote(value)}`);
+  }
+  if (hostname.trim()) parts.push(`-PreferredHostname ${quote(hostname.trim())}`);
+  return parts.join(" ");
+}

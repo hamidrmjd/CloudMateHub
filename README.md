@@ -203,3 +203,12 @@ In a workspace that uses **SSH → Access Policies**, set **Expires at** on an a
 ## Update tutorials
 
 **What’s new** opens a short tutorial the first time a user sees a new tutorial release in their browser. The sparkle button in the top bar reopens it. To ship a tutorial with a feature update, give the latest update a new ID and add its steps in [updateTutorial.ts](ui/apps/console/src/components/layout/updateTutorial.ts).
+
+
+## Windows agent preview
+
+In **Devices → Add device**, select **Windows** and copy the generated command into administrator PowerShell. The command carries the current Hub address and the selected enrollment context. The installer installs Microsoft OpenSSH if needed, downloads the release-owned x64 agent, verifies its checksum, protects its directory with SYSTEM/Administrators ACLs, and installs the outbound `VeraHubAgent` service. Existing device identity and configuration survive reruns. Use a Hub URL reachable from the Windows machine, preferably trusted HTTPS. HTTP displays a transport warning.
+
+The agent owns a dedicated OpenSSH process on loopback port 22220. Its private SSH configuration and keys live in `C:\ProgramData\VeraHub`. It verifies Hub-issued ephemeral session keys through the existing signed agent proof before opening a local Windows session. The protected device key is trusted by this dedicated local SSH instance for the requested Windows account. Native Windows account authentication and account availability checks remain in OpenSSH. Standard sshd configuration and global shell defaults are preserved. Microsoft’s optional capability may create its vendor-default firewall rule; the agent’s dedicated listener stays on loopback. The dedicated authorized-keys file contains only a public key and grants Windows users read access; private keys remain restricted.
+
+Windows terminal output goes through the existing Hub SSH relay and recorder. Focused integration tests cover stdout, stderr, exit status, disconnect cleanup and key-proof binding. The Windows executable cross-compiles, but a full Windows enrollment, account login and recording playback must still pass before production support is claimed. Browser RDP and graphical recording remain in development. RDP needs a desktop gateway and separate graphical recording format, playback, permissions and storage verification.

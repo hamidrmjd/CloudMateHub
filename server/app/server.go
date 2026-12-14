@@ -39,6 +39,7 @@ import (
 	"github.com/shellhub-io/shellhub/server/ssh/web"
 	"github.com/shellhub-io/shellhub/server/vpn"
 	"github.com/shellhub-io/shellhub/server/websites"
+	"github.com/shellhub-io/shellhub/server/windowsagent"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -361,6 +362,10 @@ func (s *Server) Setup(ctx context.Context) error {
 		return fmt.Errorf("initialize website catalog: %w", err)
 	}
 	catalog.Register(s.router)
+	windowsagent.Register(s.router, "/templates/windows")
+	for _, path := range []string{"/api/windows/install.ps1", "/api/windows/agent.exe", "/api/windows/manifest"} {
+		s.authn.AllowAnonymous("GET", path)
+	}
 	vpn.RegisterDirectory(s.router, store)
 	recordingStore.Register(s.router)
 	go recordingStore.Run(ctx)
