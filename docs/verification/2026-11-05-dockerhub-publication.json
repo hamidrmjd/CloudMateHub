@@ -1,0 +1,90 @@
+{
+  "namespace": "hamid001",
+  "release": "2026.11.05-9a6b015f8",
+  "status": "complete",
+  "verified_images": {
+    "wgdashboard": {
+      "2026.11.05-9a6b015f8": {
+        "digest": "sha256:8dcff82204bd5f288b279a3ce4455a5ebec31eeab8ce8fee33897499ee069bf6",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      },
+      "latest": {
+        "digest": "sha256:8dcff82204bd5f288b279a3ce4455a5ebec31eeab8ce8fee33897499ee069bf6",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      }
+    },
+    "gateway": {
+      "2026.11.05-9a6b015f8": {
+        "digest": "sha256:e4f18026219770709c4b469b8942df60f430bf6c6e5bd445d61a2ea50babe2db",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      },
+      "latest": {
+        "digest": "sha256:e4f18026219770709c4b469b8942df60f430bf6c6e5bd445d61a2ea50babe2db",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      }
+    },
+    "https-manager": {
+      "2026.11.05-9a6b015f8": {
+        "digest": "sha256:050f6b8c9536d4cddb1fdd1212633d80c44cf233bbfe9f31d3ffbccf851e77a7",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      },
+      "latest": {
+        "digest": "sha256:050f6b8c9536d4cddb1fdd1212633d80c44cf233bbfe9f31d3ffbccf851e77a7",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      }
+    },
+    "server": {
+      "2026.11.05-9a6b015f8": {
+        "digest": "sha256:d1df5bfae7c6833de65329d481370795246d5520cdf824577368914a70aced9a",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      },
+      "latest": {
+        "digest": "sha256:d1df5bfae7c6833de65329d481370795246d5520cdf824577368914a70aced9a",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      }
+    },
+    "ui": {
+      "2026.11.05-9a6b015f8": {
+        "digest": "sha256:2613b1e9a53e3c6f56270b85d6ecf18788df5860f57d77656fc7c38a054e6d81",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      },
+      "latest": {
+        "digest": "sha256:2613b1e9a53e3c6f56270b85d6ecf18788df5860f57d77656fc7c38a054e6d81",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      }
+    }
+  },
+  "pending_images": [],
+  "secrets_included": false,
+  "persistent_test_fixtures_created": false
+}
