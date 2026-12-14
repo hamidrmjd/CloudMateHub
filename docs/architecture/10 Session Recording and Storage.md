@@ -43,3 +43,8 @@ A destination change affects future archive writes. Each completed archive retai
 This storage section configures session recording archives. PostgreSQL data files, account/device metadata, WireGuard configuration, certificate keys and user files keep their existing dedicated volumes; they are not moved into an object bucket.
 
 No persistent test fixtures were created for the retention settings change.
+
+
+## Windows recording boundary
+
+The Windows preview relays SSH shell and command channels through the same Hub relay as Linux. Its tests verify that stdout/stderr drain before EOF and that command exit status survives. No separate Windows terminal recording database is introduced. Actual Windows enrollment and playback remain acceptance checks. Graphical RDP recording needs a separate desktop protocol recorder/player and is not implemented by terminal capture or a TCP tunnel.

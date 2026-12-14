@@ -176,7 +176,13 @@ Instance admins can set automatic recording cleanup in **Settings → Storage & 
 
 ## Assigned websites
 
-Open **Resources → Websites** to see links assigned to your account. Instance admins can add, edit, and remove links and assign them by Hub user ID, namespace ID, or an Active Directory or OpenLDAP group distinguished name. A link opens directly in a new browser tab using the user's network. Assignments control visibility in the Hub. The destination website enforces its own access policy.
+Open **Resources → Websites** to see links assigned to your account. Instance admins can show a link to everyone in the selected workspace or filter visibility by Hub users, workspaces, or Active Directory and OpenLDAP groups. Search by Hub username to select a user. **Open directly** opens the link in a new browser tab using the user's network. The destination website enforces its own access policy.
+
+For employees without internet access, enable **Proxy traffic through the Hub** when adding a public HTTP or HTTPS website. **Open through Hub** starts an interactive remote Chromium session in a new Hub tab. Click links, type into fields, scroll, and use Back, Forward, or Reload. Website scripts run inside the isolated worker; only rendered frames and input events pass to the employee's browser. File downloads and uploads are disabled. Each user and tab gets an independent, temporary browser session. Sessions expire after five minutes without input or after one hour, and closing the viewer releases the session.
+
+Source-built deployments enable this feature with `CLOUDMATEHUB_WEBSITE_RENDERER_COMPOSE_FILE=deployments/compose.website-renderer.yml` in `.env.override`, then build and start the Hub and `website-renderer` service. The worker has no Docker network and accesses public HTTP/HTTPS destinations through the Hub's SSRF-guarded Unix-socket broker. Every input/frame request rechecks website assignments. Website cookies stay inside the temporary remote browser; Hub credentials are never forwarded. Four concurrent sessions are supported by the default worker. WebSockets, file transfer, and browser permission dialogs are unsupported. Linked public websites remain browsable within the session; assignments control the starting website, not a domain allowlist. **Add NVIDIA example** prefills a website for review before saving.
+
+Docker Hub deployments can set the same renderer Compose option. The wrapper then pulls the versioned browser worker alongside the other published images.
 
 The catalog is stored in the existing directory-state volume. [Assigned website architecture](docs/architecture/11%20Directory%20Authentication%20and%20Users.md#assigned-websites).
 
@@ -197,3 +203,12 @@ In a workspace that uses **SSH → Access Policies**, set **Expires at** on an a
 ## Update tutorials
 
 **What’s new** opens a short tutorial the first time a user sees a new tutorial release in their browser. The sparkle button in the top bar reopens it. To ship a tutorial with a feature update, give the latest update a new ID and add its steps in [updateTutorial.ts](ui/apps/console/src/components/layout/updateTutorial.ts).
+
+
+## Windows agent preview
+
+In **Devices → Add device**, select **Windows** and copy the generated command into administrator PowerShell. The command carries the current Hub address and the selected enrollment context. The installer installs Microsoft OpenSSH if needed, downloads the release-owned x64 agent, verifies its checksum, protects its directory with SYSTEM/Administrators ACLs, and installs the outbound `VeraHubAgent` service. Existing device identity and configuration survive reruns. Use a Hub URL reachable from the Windows machine, preferably trusted HTTPS. HTTP displays a transport warning.
+
+The agent owns a dedicated OpenSSH process on loopback port 22220. Its private SSH configuration and keys live in `C:\ProgramData\VeraHub`. It verifies Hub-issued ephemeral session keys through the existing signed agent proof before opening a local Windows session. The protected device key is trusted by this dedicated local SSH instance for the requested Windows account. Native Windows account authentication and account availability checks remain in OpenSSH. Standard sshd configuration and global shell defaults are preserved. Microsoft’s optional capability may create its vendor-default firewall rule; the agent’s dedicated listener stays on loopback. The dedicated authorized-keys file contains only a public key and grants Windows users read access; private keys remain restricted.
+
+Windows terminal output goes through the existing Hub SSH relay and recorder. Focused integration tests cover stdout, stderr, exit status, disconnect cleanup and key-proof binding. The Windows executable cross-compiles, but a full Windows enrollment, account login and recording playback must still pass before production support is claimed. Browser RDP and graphical recording remain in development. RDP needs a desktop gateway and separate graphical recording format, playback, permissions and storage verification.

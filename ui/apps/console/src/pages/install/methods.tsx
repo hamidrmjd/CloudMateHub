@@ -13,6 +13,7 @@ import { DockerIcon } from "@cloudmatehub/design-system/primitives";
 
 /** An installation method the installer knows how to run, or a platform that needs its own. */
 export type Method =
+  | "windows"
   | "auto"
   | "docker"
   | "podman"
@@ -41,6 +42,7 @@ export interface MethodInfo {
  * manual methods never reach the installer at all.
  */
 export const PAIRING_METHODS: Method[] = [
+  "windows",
   "auto",
   "docker",
   "podman",
@@ -61,6 +63,13 @@ export function methodsForNewNamespace(): MethodInfo[] {
 
 /** Every method, in the order the screens offer them. */
 export const METHODS: MethodInfo[] = [
+  {
+    id: "windows",
+    label: "Windows",
+    tag: "Preview",
+    description: "Install the outbound Windows service from administrator PowerShell. Uses Microsoft OpenSSH for Windows account login.",
+    icon: <ComputerDesktopIcon className="w-5 h-5" />,
+  },
   {
     id: "auto",
     label: "Auto Detect",

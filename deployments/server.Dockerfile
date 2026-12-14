@@ -98,6 +98,16 @@ COPY ./install.sh /templates/install.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
 
+FROM --platform=$BUILDPLATFORM golang:${GOLANG_VERSION} AS windows-agent
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY pkg ./pkg
+COPY agent/go.mod agent/go.sum ./agent/
+COPY agent/pkg/tunnel ./agent/pkg/tunnel
+COPY agent/cmd/windows-agent ./agent/cmd/windows-agent
+WORKDIR /src/agent
+RUN --mount=type=cache,id=cloudmatehub-go-mod,target=/go/pkg/mod,sharing=shared --mount=type=cache,id=cloudmatehub-go-build,target=/root/.cache/go-build,sharing=shared CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o /windows-agent.exe ./cmd/windows-agent
+
 FROM alpine:${ALPINE_VERSION} AS production
 
 RUN apk add --no-cache curl && \
@@ -105,5 +115,7 @@ RUN apk add --no-cache curl && \
 
 COPY --from=builder /server /server
 COPY --from=builder /templates /templates
+COPY install.ps1 /templates/windows/install.ps1
+COPY --from=windows-agent /windows-agent.exe /templates/windows/agent.exe
 
 ENTRYPOINT ["/server", "server"]

@@ -6,6 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { Button, Card, WindowChrome } from "@cloudmatehub/design-system/primitives";
 import { cn } from "@cloudmatehub/design-system/cn";
+import { buildWindowsInstallCommand } from "@/utils/installCommand";
 import CopyButton from "@/components/common/CopyButton";
 import InputField from "@/components/common/fields/InputField";
 import NumericInput from "@/components/common/fields/NumericInput";
@@ -87,7 +88,9 @@ export default function InstallCommand({
   if (keepaliveInterval.trim() && !keepaliveIntervalError)
     parts.push(`KEEPALIVE_INTERVAL=${parseInt(keepaliveInterval, 10)}`);
   parts.push("sh");
-  const command = parts.join(" ");
+  const command = method === "windows"
+    ? buildWindowsInstallCommand(window.location.origin, credential, hostname)
+    : parts.join(" ");
 
   return (
     <div className="space-y-3">
@@ -118,6 +121,7 @@ export default function InstallCommand({
         Advanced options
       </button>
 
+      {method === "windows" && <p className="text-xs text-text-secondary">Run in administrator PowerShell. The agent connects outbound and uses your Hub access rules for terminal access.</p>}
       {showAdvanced && (
         <Card className="p-4 space-y-4 animate-fade-in">
           <InputField
@@ -129,25 +133,29 @@ export default function InstallCommand({
             placeholder="my-device"
             hint="Override the device hostname reported to CloudMateHub."
           />
-          <InputField
-            id="add-device-identity"
-            label="Preferred Identity"
-            labelAdornment={OPTIONAL}
-            value={identity}
-            onChange={setIdentity}
-            placeholder="server-01"
-            hint="Set a custom identity string for the device."
-          />
-          <NumericInput
-            id="add-device-keepalive"
-            label="Keep Alive Interval"
-            labelAdornment={OPTIONAL}
-            value={keepaliveInterval}
-            onChange={setKeepaliveInterval}
-            placeholder="30"
-            hint="Interval in seconds between keep-alive messages sent by the agent. Defaults to 30."
-            error={keepaliveIntervalError || undefined}
-          />
+          {method !== "windows" && (
+            <>
+              <InputField
+                id="add-device-identity"
+                label="Preferred Identity"
+                labelAdornment={OPTIONAL}
+                value={identity}
+                onChange={setIdentity}
+                placeholder="server-01"
+                hint="Set a custom identity string for the device."
+              />
+              <NumericInput
+                id="add-device-keepalive"
+                label="Keep Alive Interval"
+                labelAdornment={OPTIONAL}
+                value={keepaliveInterval}
+                onChange={setKeepaliveInterval}
+                placeholder="30"
+                hint="Interval in seconds between keep-alive messages sent by the agent. Defaults to 30."
+                error={keepaliveIntervalError || undefined}
+              />
+            </>
+          )}
         </Card>
       )}
 

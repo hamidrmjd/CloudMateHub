@@ -57,3 +57,15 @@ The authenticated website catalog stores its configuration in `websites.json` in
 No persistent test fixtures were created, so no cleanup was needed.
 
 Instance administrators can create local users and namespace groups from User Management over HTTP. Directory authentication and directory credential setup still require trusted HTTPS. HTTP does not encrypt local account passwords.
+
+The Websites form stores organization-wide visibility as a namespace assignment for the selected workspace and uses User Management search to resolve Hub usernames to stable account IDs. This change required no persistent test fixtures.
+
+A website marked `through_hub` opens an interactive remote browser on the signed-in `/websites/:id/view` route. The console posts start, input, frame, navigation and close operations to `/api/assigned-websites/:id/browser`. The server rechecks identity and current assignments for every operation, rejects API keys, and derives a renderer session key from the authenticated user, website ID and random tab ID. Client-provided ownership is never trusted. Responses are marked no-store.
+
+The optional worker runs Chromium without a Docker network. Each session has its own browser context and temporary cookies. Playwright handles mouse, keyboard, scroll and navigation events; Chromium Fetch interception handles each HTTP redirect hop; bounded JPEG frames return to the Hub viewer. New-page links replace the displayed remote page. The website never executes inside the employee's Hub origin. Four sessions are allowed; idle sessions expire after five minutes, all sessions after one hour. Closing the viewer closes its isolated browser context, with idle expiry handling abrupt tab closures.
+
+All public HTTP/HTTPS resource requests pass through a dedicated Unix socket to the Hub's SSRF-guarded transport. DNS destinations, including redirects and resources, cannot resolve to private addresses. The broker allows bounded GET/HEAD/POST traffic and selected website headers/cookies, but never Hub authorization or cookies. Downloads are rejected by content disposition and Chromium download cancellation, file choosers receive no files, and WebSockets/service workers are blocked. Request and byte budgets limit each session. Assignments govern entry points; links may navigate to other public domains. The older sanitized preview endpoint remains available but is no longer the interactive viewer. Local origin-specific TLS relays are deployment configuration and retain original-host certificate verification.
+
+No persistent verification fixtures are required for interactive browsing. In-memory catalogs and isolated temporary browser contexts are used for tests; existing users, websites, namespaces and browser storage are preserved.
+
+The localhost verification environment uses exact-host TLS relays for Kladex, NVIDIA and MDN where direct workstation egress fails. These private `.env.override` settings are not published deployment defaults, and retain destination certificate verification.

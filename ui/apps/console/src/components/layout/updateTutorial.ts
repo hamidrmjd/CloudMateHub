@@ -12,82 +12,36 @@ type TutorialStep = {
   requiresAccessPolicies?: boolean;
 };
 
+/** One-time walkthrough for the current user-facing feature release. */
 export const latestUpdate: { id: string; title: string; steps: readonly TutorialStep[] } = {
-  id: "workspace-access-update-1",
-  title: "Workspaces and access",
+  id: "windows-0.31.0-preview-1",
+  title: "Windows agent preview",
   steps: [
     {
-      id: "workspaces",
-      title: "Switch between workspaces",
-      description: "Each workspace has its own devices, sessions, and team roles.",
+      id: "install-windows-agent",
+      title: "Enroll a Windows machine",
+      description: "Install an outbound Windows service from administrator PowerShell.",
       instructions: [
-        "Open Workspaces in the sidebar.",
-        "Choose Open workspace for a workspace you belong to.",
-      ],
-      path: "/workspaces",
-      link: "Go to Workspaces",
-    },
-    {
-      id: "workspace-members",
-      title: "Create a workspace and add members",
-      description: "Instance admins can see who belongs to each workspace.",
-      instructions: [
-        "Open Workspaces and select Create workspace.",
-        "In Team, select Add Member and choose the user’s role.",
-        "Return to Workspaces and select Show members to review the roster.",
-      ],
-      path: "/workspaces",
-      link: "Go to Workspaces",
-      instanceAdmin: true,
-    },
-    {
-      id: "user-management",
-      title: "Add local users and groups",
-      description: "Create accounts and workspace groups from User Management.",
-      instructions: [
-        "Choose Add user for a local account or Add group for a new workspace.",
-        "Open the workspace’s Team page to give a user access.",
-      ],
-      path: "/users",
-      link: "Go to User Management",
-      instanceAdmin: true,
-    },
-    {
-      id: "temporary-ssh",
-      title: "Set an end time for SSH access",
-      description: "After the deadline, the rule stops granting new SSH connections.",
-      instructions: [
-        "Open SSH → Access Policies in a workspace that uses SSH identities.",
-        "Create or edit an Allow rule and set Expires at in your local time.",
-      ],
-      path: "/access-policies",
-      link: "Go to Access Policies",
-      permission: "accessPolicy:edit",
-      requiresAccessPolicies: true,
-    },
-    {
-      id: "agent-connection",
-      title: "Reconnect a device or container agent",
-      description: "Resetting the agent tunnel may interrupt active SSH connections.",
-      instructions: [
-        "Open a device or container’s detail page.",
-        "Select Reconnect agent to reset its tunnel, or Disconnect agent to pause it until you reconnect.",
+        "Open Devices → Add device and select Windows.",
+        "Copy the generated command and run it in administrator PowerShell on the Windows machine.",
+        "Complete device pairing or approve the pending device in the selected workspace.",
+        "This preview requires a Hub address reachable from the Windows machine. End-to-end Windows validation is still in progress.",
       ],
       path: "/devices",
       link: "Go to Devices",
-      permission: "device:remove",
+      instanceAdmin: true,
     },
     {
-      id: "retention",
-      title: "Set recording retention",
-      description: "Cleanup removes completed recordings while preserving session history.",
+      id: "windows-terminal",
+      title: "Windows terminal recording",
+      description: "Windows terminal output uses the existing SSH recording path.",
       instructions: [
-        "Open Settings → Storage & Recordings.",
-        "Set Retention days and save. Enter 0 to disable automatic cleanup.",
+        "Choose an online Windows device and select Open console.",
+        "Use your assigned login and access rules. Review recordings under Sessions.",
+        "Browser RDP and graphical recordings are the next development stage.",
       ],
-      path: "/settings/storage",
-      link: "Go to Storage & Recordings",
-      instanceAdmin: true,
+      path: "/console",
+      link: "Go to Browser Console",
     },
   ],
 };
