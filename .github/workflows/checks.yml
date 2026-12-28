@@ -148,7 +148,7 @@ jobs:
 
       - name: Set up Node.js
         if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || steps.changes.outputs.openapi == 'true') }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24.20.0"
 
@@ -182,7 +182,7 @@ jobs:
       - name: Install bats
         if: ${{ !cancelled() }}
         id: bats
-        uses: bats-core/bats-action@77d6fb60505b4d0d1d73e48bd035b55074bbfb43 # 4.0.0
+        uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
         with:
           bats-version: 1.14.0
 
